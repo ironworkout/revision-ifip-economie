@@ -27,6 +27,7 @@
       <nav class="nav">
         <button class="nav__lien" data-nav="accueil">Accueil</button>
         <button class="nav__lien" data-nav="banque">Banque</button>
+        <button class="nav__lien" data-nav="synthese">Synthèse</button>
       </nav>
     </div>
   </header>
@@ -46,6 +47,167 @@
 
     <!-- ÉCRAN BANQUE -->
     <section id="ecran-banque" class="ecran" aria-label="Banque de questions"></section>
+
+    <!-- ÉCRAN NOTE DE SYNTHÈSE -->
+    <section id="ecran-synthese" class="ecran" aria-label="Note de synthèse">
+      <div class="page synthese">
+        <p class="sur-titre">Épreuve n° 1 · admissibilité · concours 2027</p>
+        <h1>La note de synthèse</h1>
+        <p class="synthese__intro">Quatre heures, un dossier de 25 pages au plus, deux exercices : une note de synthèse, puis une réponse argumentée avec un avis et une action concrète. La note restitue le dossier sans prendre parti ; la seconde partie exige au contraire une position claire. C’est la première épreuve écrite, coefficient 5, et toute note inférieure à 5 sur 20 est éliminatoire.</p>
+
+        <div class="faits">
+          <div class="fait"><span class="fait__val">4 h</span><span class="fait__lab">Durée</span></div>
+          <div class="fait"><span class="fait__val">5</span><span class="fait__lab">Coefficient</span></div>
+          <div class="fait"><span class="fait__val">25 p.</span><span class="fait__lab">Dossier max.</span></div>
+          <div class="fait"><span class="fait__val">2</span><span class="fait__lab">Exercices</span></div>
+          <div class="fait fait--alerte"><span class="fait__val">&lt; 5/20</span><span class="fait__lab">Éliminatoire</span></div>
+        </div>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Les deux exercices</h2>
+          <div class="deux">
+            <article class="carte exercice">
+              <span class="exercice__tag">Exercice 1 · 2 h 45 conseillées</span>
+              <h3>La note de synthèse</h3>
+              <p>Restituer de façon objective, ordonnée et complète les informations du dossier qui répondent à la question posée. Aucun apport personnel, aucun avis.</p>
+              <ul class="synthese__liste">
+                <li>Tous les documents doivent être exploités, même les plus secondaires.</li>
+                <li>Un plan en deux parties (trois parfois), deux sous-parties, deux à trois idées par sous-partie.</li>
+                <li>Introduction obligatoire ; pas de conclusion nécessaire.</li>
+                <li>Reformuler, jamais recopier ; chiffres, dates et exemples viennent du dossier.</li>
+              </ul>
+            </article>
+            <article class="carte exercice">
+              <span class="exercice__tag">Exercice 2 · 1 h 15 conseillées</span>
+              <h3>L’avis et l’action</h3>
+              <p>Répondre à la question en prenant position, avec des idées personnelles et une action opérationnelle. C’est un exercice d’analyse et de réflexion, pas une seconde synthèse.</p>
+              <ul class="synthese__liste">
+                <li>Un avis tranché, favorable ou défavorable, argumenté.</li>
+                <li>Une action concrète : objectif, modalités, calendrier, budget, indicateurs.</li>
+                <li>Deux pages maximum ; introduction de quatre à cinq lignes ; conclusion personnelle.</li>
+                <li>Le dossier n’est qu’un point de départ : connaissances et réflexion attendues.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">La méthode en cinq étapes</h2>
+          <ol class="etapes">
+            <li class="etape">
+              <span class="etape__num">1</span>
+              <div><h3>Lire le sujet <span class="etape__duree">5 min</span></h3>
+                <p>Repérer les mots-clés, le verbe de commande et le périmètre. Écrire la problématique en toutes lettres : c’est elle qui filtrera la lecture et le plan.</p></div>
+            </li>
+            <li class="etape">
+              <span class="etape__num">2</span>
+              <div><h3>Survoler le dossier <span class="etape__duree">15 min</span></h3>
+                <p>Lire le sommaire, les titres, les dates et les sources. Repérer le document le plus récent, souvent la porte d’entrée. Ne pas lire en entier à ce stade.</p></div>
+            </li>
+            <li class="etape">
+              <span class="etape__num">3</span>
+              <div><h3>Lire et ficher <span class="etape__duree">50 min</span></h3>
+                <p>Remplir un tableau par document : idée principale, chiffres, exemples. Reformuler plutôt que surligner, et ne pas surligner en même temps que l’on écrit.</p></div>
+            </li>
+            <li class="etape">
+              <span class="etape__num">4</span>
+              <div><h3>Construire le plan <span class="etape__duree">45 min</span></h3>
+                <p>Deux parties, deux sous-parties, deux à trois idées chacune. Un plan dynamique, pas un catalogue : chaque partie fait avancer la démonstration. Titres explicites, une idée toujours accompagnée d’un exemple, transitions rédigées.</p></div>
+            </li>
+            <li class="etape">
+              <span class="etape__num">5</span>
+              <div><h3>Rédiger <span class="etape__duree">45 min + 5 min</span></h3>
+                <p>Introduction entièrement rédigée au brouillon : accroche, problématique, annonce du plan. Développement en phrases rédigées, sans tirets ni énumérations, avec des lignes sautées entre les parties. Relire cinq minutes.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Le plan attendu</h2>
+          <div class="carte plan-modele">
+            <p class="plan-modele__aide">Le plan est souvent indiqué dans l’énoncé : c’est celui-là qu’il faut suivre. À défaut, deux parties suffisent largement.</p>
+            <p class="plan-modele__partie">I. Ce que dit le dossier : le constat, les tensions</p>
+            <p class="plan-modele__sous">A. Première idée, illustrée par un document</p>
+            <p class="plan-modele__sous">B. Deuxième idée, avec un chiffre ou un exemple</p>
+            <p class="plan-modele__partie">II. Ce que le dossier propose : les réponses, les conditions</p>
+            <p class="plan-modele__sous">A. Les leviers identifiés</p>
+            <p class="plan-modele__sous">B. Les limites ou les conditions de réussite</p>
+            <p class="plan-modele__aide">Titres explicites, jamais « constat » ou « problème ». Parties équilibrées, intérêt équivalent, phrases de transition entre chaque bloc.</p>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Le temps sur quatre heures</h2>
+          <div class="temps">
+            <div class="temps__ligne"><span class="temps__h">0 – 5 min</span><span>Lecture du libellé, mots-clés, problématique</span></div>
+            <div class="temps__ligne"><span class="temps__h">5 – 20 min</span><span>Sommaire et survol du fonds documentaire</span></div>
+            <div class="temps__ligne"><span class="temps__h">20 – 70 min</span><span>Lecture et prise de notes par document</span></div>
+            <div class="temps__ligne"><span class="temps__h">70 – 115 min</span><span>Plan détaillé de la note</span></div>
+            <div class="temps__ligne"><span class="temps__h">115 – 160 min</span><span>Rédaction de la note</span></div>
+            <div class="temps__ligne"><span class="temps__h">160 – 180 min</span><span>Analyse de la question et recherche d’idées</span></div>
+            <div class="temps__ligne"><span class="temps__h">180 – 195 min</span><span>Construction de la réponse</span></div>
+            <div class="temps__ligne"><span class="temps__h">195 – 225 min</span><span>Rédaction de l’avis et de l’action</span></div>
+            <div class="temps__ligne"><span class="temps__h">225 – 240 min</span><span>Relecture des deux exercices</span></div>
+          </div>
+          <p class="synthese__note">Découpage indicatif, inspiré du guide ENFiP : 2 h 45 pour la note, 1 h 15 pour la réponse. La relecture ne se négocie pas.</p>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Les règles d’écriture</h2>
+          <div class="regles">
+            <div class="regle"><strong>Style</strong>Neutre et objectif, ni littéraire ni journalistique. Pas de « je », pas de « on », pas de formules familières.</div>
+            <div class="regle"><strong>Phrases</strong>Courtes, complètes, correctes. Pas de tirets ni d’énumérations : cette épreuve évalue les qualités rédactionnelles.</div>
+            <div class="regle"><strong>Sources</strong>Développer les acronymes à la première occurrence, citer les textes en entier la première fois, dater les chiffres.</div>
+            <div class="regle"><strong>Mise en page</strong>Titres apparents, lignes sautées entre les parties, noir ou bleu foncé uniquement. Pas de couleurs.</div>
+            <div class="regle"><strong>Dans la note</strong>Aucun avis, aucune prises de position. Le dossier parle, pas le candidat.</div>
+            <div class="regle"><strong>Dans l’exercice 2</strong>Un avis clair, des idées personnelles, une action détaillée. C’est ici que le jugement intervient.</div>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Ce que le jury 2026 sanctionne</h2>
+          <div class="pieges">
+            <div class="piege"><span class="piege__ico">!</span><span>Confondre la note avec un résumé descriptif, une dissertation ou une note administrative.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Paraphraser les documents au lieu de dégager les idées essentielles ; analyse insuffisante.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Donner son avis dans la note, ou réciter des connaissances hors dossier.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Exercice 2 : ne pas prendre position, empiler les actions sans les développer.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Oublier les conditions de l’action : budget, ressources, calendrier, indicateurs.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Négliger l’expression : orthographe, syntaxe, style familier, phrases sans verbe.</span></div>
+            <div class="piege"><span class="piege__ico">!</span><span>Sacrifier l’exercice 2 faute de temps, alors qu’il pèse lourd dans la note finale.</span></div>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">L’exercice 2 en pratique</h2>
+          <div class="carte synthese__carte">
+            <p>Une introduction de quatre à cinq lignes, puis deux ou trois parties. La dernière partie présente l’action : une vingtaine de lignes suffisent, mais elles doivent être concrètes.</p>
+            <ul class="synthese__liste">
+              <li><strong>Position :</strong> dites clairement si vous êtes favorable ou défavorable, et pourquoi.</li>
+              <li><strong>Proposition :</strong> objectif, public visé, modalités, calendrier, budget, indicateurs de suivi.</li>
+              <li><strong>Conditions :</strong> ce qui doit être réuni pour que l’action fonctionne, et ses limites.</li>
+              <li><strong>Conclusion :</strong> répondez à la question en une ou deux phrases, avec votre point de vue.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">Checklist avant de rendre</h2>
+          <ul class="checklist">
+            <li>La problématique est écrite et chaque partie y répond.</li>
+            <li>Tous les documents ont été utilisés.</li>
+            <li>Le plan annoncé est exactement celui qui a été rédigé.</li>
+            <li>Chaque idée est accompagnée d’un exemple ou d’un chiffre.</li>
+            <li>Pas de « je », pas d’avis dans la note.</li>
+            <li>Titres explicites, transitions, mise en page aérée.</li>
+            <li>Exercice 2 : position claire, action détaillée, limites.</li>
+            <li>Orthographe, accents, ponctuation, pages numérotées.</li>
+            <li>Il reste cinq minutes de relecture.</li>
+          </ul>
+        </section>
+
+        <p class="synthese__source">Repères : épreuve rénovée du concours externe d’inspecteur des finances publiques (arrêté du 1<sup>er</sup> juillet 2024), épreuves écrites des 7 et 8 décembre 2026. Sources : <a href="https://rejoindrelesfinancespubliques.economie.gouv.fr/files/files/concours/Guides/Guide_IFiP_NDS_renove.pdf" target="_blank" rel="noopener">guide de préparation ENFiP</a> de mars 2025 et <a href="https://www.economie.gouv.fr/files/files/directions_services/rejoignez-nous/DGFiP/recrutement-par-concours/categorie-A_licence/inspecteur-finances-publiques/2026_07_inspecteur_ext_rapp_jury.pdf" target="_blank" rel="noopener">rapport du jury 2026</a>. En 2026, la moyenne de l’épreuve était de 9,64/20 et 7,7 % des copies ont été éliminées.</p>
+      </div>
+    </section>
 
   </main>
 
