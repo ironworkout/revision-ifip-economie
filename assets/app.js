@@ -1666,6 +1666,21 @@
     else modale.removeAttribute("open");
   }
 
+  function activerOngletSynthese(nom) {
+    document.querySelectorAll(".nds-onglet").forEach(function (b) {
+      var choisi = b.getAttribute("data-onglet") === nom;
+      b.classList.toggle("actif", choisi);
+      b.setAttribute("aria-selected", choisi ? "true" : "false");
+      b.tabIndex = choisi ? 0 : -1;
+    });
+    document.querySelectorAll(".nds-panneau").forEach(function (p) {
+      var choisi = p.id === "panneau-" + nom;
+      p.classList.toggle("actif", choisi);
+      if (choisi) p.removeAttribute("hidden");
+      else p.setAttribute("hidden", "");
+    });
+  }
+
   function afficher(nom) {
     document.querySelectorAll(".ecran").forEach(function (s) {
       s.classList.toggle("actif", s.id === "ecran-" + nom);
@@ -1683,11 +1698,17 @@
   /* ---------------- interactions ---------------- */
 
   document.addEventListener("click", function (e) {
-    var cible = e.target.closest("[data-action], [data-niveau], [data-question], [data-nav], [data-mot]");
+    var cible = e.target.closest("[data-action], [data-niveau], [data-question], [data-nav], [data-mot], [data-onglet]");
     if (!cible) return;
 
     if (cible.classList.contains("trou")) {
       cible.outerHTML = "<strong>" + echapper(cible.getAttribute("data-mot")) + "</strong>";
+      return;
+    }
+
+    if (cible.hasAttribute("data-onglet")) {
+      e.preventDefault();
+      activerOngletSynthese(cible.getAttribute("data-onglet"));
       return;
     }
 

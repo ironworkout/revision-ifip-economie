@@ -63,6 +63,13 @@
           <div class="fait fait--alerte"><span class="fait__val">&lt; 5/20</span><span class="fait__lab">Éliminatoire</span></div>
         </div>
 
+        <div class="nds-onglets" role="tablist" aria-label="Note de synthèse">
+          <button class="nds-onglet actif" id="onglet-methode" role="tab" aria-selected="true" aria-controls="panneau-methode" data-onglet="methode">La méthode</button>
+          <button class="nds-onglet" id="onglet-cas" role="tab" aria-selected="false" aria-controls="panneau-cas" data-onglet="cas" tabindex="-1">Cas difficiles</button>
+        </div>
+
+        <div class="nds-panneau actif" id="panneau-methode" role="tabpanel" aria-labelledby="onglet-methode">
+
         <section class="bloc">
           <h2 class="bloc__titre">Les deux exercices</h2>
           <div class="deux">
@@ -204,6 +211,187 @@
             <li>Il reste cinq minutes de relecture.</li>
           </ul>
         </section>
+
+        </div>
+
+        <div class="nds-panneau" id="panneau-cas" role="tabpanel" aria-labelledby="onglet-cas" hidden>
+
+          <section class="bloc">
+            <h2 class="bloc__titre">Quand un paragraphe ne veut pas s’écrire</h2>
+            <p class="nds-intro">Deux situations reviennent dans presque tous les dossiers, et produisent les mêmes copies : celles qui recopient, celles qui juxtaposent les documents, celles qui alignent les chiffres. Elles ne demandent pas plus de connaissances, seulement une autre façon de regarder le document. Les exemples de cet onglet sont fictifs : ils montrent la mécanique, pas des données à retenir.</p>
+          </section>
+
+          <section class="bloc">
+            <h2 class="bloc__titre">Cas n° 1 · Deux documents, une idée déjà formulée</h2>
+
+            <div class="nds-situation">
+              <span class="nds-label">La situation</span>
+              <p>Deux documents différents, et pourtant une seule phrase à en tirer. Chacun contient déjà, en une ligne, l’idée que tu devais formuler — parfois avec huit points clés compressés dedans. Tu as l’impression qu’il n’y a plus rien à écrire : alors tu recopies la phrase, ou tu juxtaposes les deux documents.</p>
+            </div>
+
+            <div class="nds-diag">
+              <span class="nds-label">Le diagnostic</span>
+              <p>La phrase du document n’est pas la matière de ton paragraphe : c’est sa thèse. Un paragraphe de synthèse ne répète pas la thèse, il la démontre avec le matériau du dossier. Les huit points ne sont pas huit idées : ce sont des preuves de la même idée, à trier.</p>
+            </div>
+
+            <h3 class="nds-sous">La méthode en quatre gestes</h3>
+            <ol class="nds-gestes">
+              <li><strong>Extraire la phrase-idée et la réécrire.</strong> Ne la garde pas telle quelle : reformule-la avec les mots du sujet et de la problématique. Elle devient la première phrase du paragraphe, jamais la dernière.</li>
+              <li><strong>Descendre aux faits.</strong> Sous chaque point, note ce qui le rend vrai : un chiffre daté, un mécanisme, un exemple. Un point qui ne fait que reformuler la phrase-idée ne sert à rien.</li>
+              <li><strong>Trier par fonction, pas par document.</strong> Regroupe les huit points en quatre familles : l’ampleur (combien, depuis quand), le mécanisme (ce qui produit quoi), la conséquence (pour qui, sur quoi), la limite (à quelle condition, pour qui cela ne marche pas). Garde un fait par famille, le plus précis. Les autres sont redondants : ils sortent du paragraphe, même s’ils viennent d’un autre document.</li>
+              <li><strong>Fermer par un bilan, pas par un résumé.</strong> La dernière phrase dit ce que le paragraphe établit et prépare la suite. « Le dispositif produit donc des effets réels, mais inégalement répartis » ouvre ; « en conclusion, les deux documents montrent que… » referme.</li>
+            </ol>
+
+            <div class="nds-gabarit">
+              <span class="nds-label">Le gabarit</span>
+              <p>[Phrase-idée reformulée, qui répond à la problématique.] [Preuve d’ampleur : chiffre daté, source.] [Preuve de mécanisme : ce qui produit quoi.] [Preuve de conséquence ou de limite : exemple, public concerné.] [Phrase de bilan qui ouvre sur la suite.]</p>
+            </div>
+
+            <div class="nds-exemple">
+              <div class="nds-exemple__tete">
+                <span class="nds-exemple__tag">Exemple fictif</span>
+                <span class="nds-exemple__aide">Chiffres inventés : ils servent à voir la mécanique, pas à être retenus.</span>
+              </div>
+
+              <div class="nds-doc">
+                <span class="nds-doc__src">Document 1 · note de la DGAFP, 2025</span>
+                <p>« Le télétravail s’est installé dans la fonction publique : 38 % des agents y ont recours au moins un jour par semaine en 2024, contre 12 % en 2019. Il réduit les temps de trajet et les dépenses de transport, mais fragilise le collectif de travail et complique l’encadrement de proximité, surtout dans les services de petite taille. »</p>
+              </div>
+
+              <div class="nds-doc">
+                <span class="nds-doc__src">Document 2 · rapport de la Cour des comptes, 2025</span>
+                <p>« La généralisation du télétravail dans les administrations centrales, deux jours par semaine en moyenne, a permis de réduire les surfaces de bureaux de 9 % entre 2021 et 2024. Elle a aussi accru les inégalités entre agents : les cadres télétravaillent deux fois plus que les agents de catégorie C, dont les missions sont moins dématérialisables. »</p>
+              </div>
+
+              <h3 class="nds-sous">Les huit points, triés</h3>
+              <div class="nds-tri">
+                <div class="nds-tri__c"><span class="nds-tri__t">Ampleur</span><p>12 % → 38 % en cinq ans.<br><span class="nds-tri__laisse">Les deux chiffres fusionnent en une phrase ; le détail des jours par semaine est laissé.</span></p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">Mécanisme</span><p>Moins de trajets ; − 9 % de surfaces entre 2021 et 2024.<br><span class="nds-tri__laisse">Un seul chiffre suffit : garde − 9 %, les trajets restent en mots.</span></p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">Conséquence</span><p>Collectif fragilisé, encadrement de proximité difficile, surtout en petite structure.<br><span class="nds-tri__laisse">Les trois formulations se fondent en une phrase.</span></p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">Limite</span><p>Cadres deux fois plus que les catégories C, missions moins dématérialisables.<br><span class="nds-tri__laisse">C’est la preuve qui rend le bilan possible.</span></p></div>
+              </div>
+
+              <p class="synthese__note">Les huit points ne disparaissent pas du dossier : ils disparaissent du paragraphe. Le correcteur évalue la hiérarchie, pas l’exhaustivité d’un paragraphe.</p>
+
+              <h3 class="nds-sous">Le paragraphe</h3>
+              <div class="nds-para">
+                <p><span class="nds-repere">Idée</span> Le télétravail est devenu une pratique structurelle de la fonction publique, mais ses effets sont ambivalents. <span class="nds-repere">Ampleur</span> En cinq ans, la part des agents qui télétravaillent au moins un jour par semaine est passée de 12 % à 38 %, et l’administration centrale a réduit ses surfaces de bureaux de 9 % entre 2021 et 2024 : l’organisation du travail et l’usage des locaux en sont durablement transformés. <span class="nds-repere">Conséquence</span> Ces gains s’accompagnent toutefois d’un coût collectif : la fragilisation du lien entre collègues et les difficultés d’encadrement de proximité, plus marquées dans les petites structures, affaiblissent des collectifs de travail que la réduction des trajets ne compense pas. <span class="nds-repere">Limite</span> Surtout, le dispositif creuse les inégalités, puisque les cadres télétravaillent deux fois plus que les agents de catégorie C, dont les missions se prêtent moins à la dématérialisation. <span class="nds-repere">Bilan</span> Le télétravail produit donc des gains réels, mais inégalement répartis, ce qui interroge ses conditions d’application.</p>
+              </div>
+
+              <div class="nds-anti">
+                <strong>Le contre-modèle</strong>
+                « Le document 1 indique que 38 % des agents télétravaillent, contre 12 % en 2019. Le document 2 ajoute que les surfaces ont baissé de 9 %… » C’est un compte rendu de lecture, pas une synthèse : le correcteur voit deux documents, pas une idée.
+              </div>
+            </div>
+          </section>
+
+          <section class="bloc">
+            <h2 class="bloc__titre">Cas n° 2 · Deux tableaux, aucun texte</h2>
+
+            <div class="nds-situation">
+              <span class="nds-label">La situation</span>
+              <p>Deux documents, et pour tout texte : un titre, une légende, une source, l’intitulé des colonnes. Le reste est un mur de lignes, de dates et de pourcentages. Tu ne peux pas reformuler des phrases : il n’y en a pas. Alors tu recopies les chiffres dans l’ordre, et ton paragraphe ressemble au tableau.</p>
+            </div>
+
+            <div class="nds-diag">
+              <span class="nds-label">Le diagnostic</span>
+              <p>Un tableau ne se résume pas, il se lit. Ce que tu restitues n’est pas la suite des cellules, mais ce que leur disposition montre : un niveau, un mouvement, un écart. Un paragraphe de tableau contient deux ou trois chiffres, pas trente — et chaque chiffre y est comparé à un autre, daté et attribué.</p>
+            </div>
+
+            <h3 class="nds-sous">La méthode en cinq gestes</h3>
+            <ol class="nds-gestes">
+              <li><strong>Lire le texte avant les chiffres.</strong> Titre, champ, unité, source, dates, légende. Le titre donne le sujet, la source la portée, l’unité évite l’erreur de grandeur, la légende explique ce que les colonnes ne disent pas. C’est le seul texte du document : il faut l’exploiter avant de plonger dans les cellules.</li>
+              <li><strong>Chercher trois singularités, pas toutes les données.</strong> Le niveau (l’ordre de grandeur qui caractérise la période), le mouvement (la hausse, la baisse, la rupture), l’écart (entre deux catégories, deux territoires, deux dates). Si tu n’en trouves pas trois, tu n’as pas regardé la bonne colonne.</li>
+              <li><strong>Transformer chaque singularité en phrase complète.</strong> Sujet, verbe, quantité, date, champ. « Les redressements passent de 9,2 à 15,6 milliards d’euros entre 2015 et 2024 », et non « 15,6 Md€ ».</li>
+              <li><strong>Croiser les deux documents.</strong> Si le second est une chronologie, il explique les ruptures du premier : chaque date permet de dire non pas « il y a eu une baisse », mais « la baisse coïncide avec… ». Pris séparément, chaque tableau n’est qu’une série ; croisés, ils racontent une évolution.</li>
+              <li><strong>Choisir l’idée après les faits, jamais avant.</strong> Tu ne décides pas d’avance « je vais parler de la hausse » : tu regardes ce que les trois singularités ont en commun, et tu l’écris en tête de paragraphe. Si aucune idée ne sort, les chiffres choisis sont les mauvais.</li>
+            </ol>
+
+            <div class="nds-gabarit">
+              <span class="nds-label">Le gabarit</span>
+              <p>[Idée que les chiffres établissent.] [Chiffre 1 : niveau ou mouvement, daté, comparé.] [Chiffre 2 : écart ou rupture, avec la date qui l’explique.] [Ce que cela implique pour la question posée, sans avis.]</p>
+            </div>
+
+            <div class="nds-exemple">
+              <div class="nds-exemple__tete">
+                <span class="nds-exemple__tag">Exemple fictif</span>
+                <span class="nds-exemple__aide">Chiffres inventés : ils servent à voir la mécanique, pas à être retenus.</span>
+              </div>
+
+              <div class="nds-doc">
+                <span class="nds-doc__src">Document 3 · contrôles fiscaux et redressements, 2015-2024</span>
+                <div class="nds-tableau">
+                  <table>
+                    <thead><tr><th>Année</th><th>Contrôles</th><th>Redressements</th><th>Recouvrement</th></tr></thead>
+                    <tbody>
+                      <tr><td>2015</td><td>48 000</td><td>9,2 Md€</td><td>62 %</td></tr>
+                      <tr><td>2018</td><td>45 000</td><td>10,1 Md€</td><td>64 %</td></tr>
+                      <tr><td>2020</td><td>31 000</td><td>7,4 Md€</td><td>58 %</td></tr>
+                      <tr><td>2022</td><td>42 000</td><td>12,8 Md€</td><td>69 %</td></tr>
+                      <tr><td>2024</td><td>44 000</td><td>15,6 Md€</td><td>72 %</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="nds-doc">
+                <span class="nds-doc__src">Document 4 · chronologie du contrôle fiscal</span>
+                <ul class="nds-chrono">
+                  <li><span>2018</span>Loi pour un État au service d’une société de confiance : droit à l’erreur, relation de confiance avec l’administration.</li>
+                  <li><span>2020</span>Crise sanitaire : suspension des contrôles sur place.</li>
+                  <li><span>2021</span>Reprise des contrôles et dématérialisation des échanges.</li>
+                  <li><span>2023</span>Élargissement de l’exploitation des données bancaires et déclaratives.</li>
+                </ul>
+              </div>
+
+              <h3 class="nds-sous">Les trois singularités</h3>
+              <div class="nds-tri">
+                <div class="nds-tri__c"><span class="nds-tri__t">Le niveau et le mouvement</span><p>Les contrôles restent entre 31 000 et 48 000 par an, mais les redressements passent de 9,2 à 15,6 milliards d’euros, soit + 70 %.</p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">La rupture</span><p>2020 : − 35 % de contrôles, − 20 % de redressements seulement. Le rendement résiste à l’arrêt des contrôles sur place.</p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">L’écart qui fait l’idée</span><p>En 2024, moins de contrôles qu’en 2015 pour 70 % de redressements en plus : chaque contrôle rapporte davantage.</p></div>
+                <div class="nds-tri__c"><span class="nds-tri__t">Ce que la chronologie ajoute</span><p>2018 et 2023 datent le déplacement : droit à l’erreur, puis exploitation des données. Le changement est qualitatif, pas quantitatif.</p></div>
+              </div>
+
+              <h3 class="nds-sous">Le paragraphe</h3>
+              <div class="nds-para">
+                <p><span class="nds-repere">Idée</span> Le rendement du contrôle fiscal progresse sans que le nombre de contrôles augmente. <span class="nds-repere">Mouvement</span> Entre 2015 et 2024, les contrôles restent compris entre 31 000 et 48 000 par an, tandis que les redressements notifiés passent de 9,2 à 15,6 milliards d’euros, soit une hausse de près de 70 %. <span class="nds-repere">Rupture</span> La crise sanitaire le confirme : la suspension des contrôles sur place fait chuter leur nombre de 35 % en 2020, mais les redressements ne reculent que de 20 %, et le taux de recouvrement remonte à 72 % en 2024. <span class="nds-repere">Explication</span> Ce décalage entre le volume et le rendement s’éclaire par la chronologie : le droit à l’erreur introduit en 2018 et l’élargissement de l’exploitation des données à partir de 2023 déplacent le contrôle vers le ciblage des dossiers. <span class="nds-repere">Bilan</span> Le dossier met ainsi en évidence une administration fiscale qui obtient davantage de chaque contrôle, plus par la sélection que par le volume.</p>
+              </div>
+
+              <p class="synthese__note">Ne recopie jamais un tableau. Si le détail est nécessaire à la démonstration, renvoie-y : « le détail figure au document 3 ». Un paragraphe n’est pas une pièce justificative.</p>
+
+              <h3 class="nds-sous">Les quatre fautes qui coulent un paragraphe de chiffres</h3>
+              <div class="pieges">
+                <div class="piege"><span class="piege__ico">!</span><span><strong>La liste.</strong> « En 2015, 48 000 ; en 2018, 45 000 ; en 2020, 31 000… » Le correcteur ne peut en tirer aucune idée, et toi non plus.</span></div>
+                <div class="piege"><span class="piege__ico">!</span><span><strong>Le chiffre nu.</strong> « Les redressements atteignent 15,6 » : sans unité, sans date, sans comparaison, il ne veut rien dire.</span></div>
+                <div class="piege"><span class="piege__ico">!</span><span><strong>Le chiffre non attribué.</strong> « 72 % » de quoi, sur quel champ, mesuré quand ? La source et la date font partie de l’information.</span></div>
+                <div class="piege"><span class="piege__ico">!</span><span><strong>La conclusion hors dossier.</strong> « Cela démontre l’échec de l’État » : la note établit ce que le dossier montre, elle ne juge pas.</span></div>
+              </div>
+
+              <h3 class="nds-sous">Phrases outils</h3>
+              <div class="nds-outils">
+                <span>de X à Y, entre X et Y</span>
+                <span>contre (comparaison)</span>
+                <span>soit une hausse de … %</span>
+                <span>rapporté au nombre de…</span>
+                <span>le mouvement s’inverse en…</span>
+                <span>l’écart se creuse / se réduit</span>
+                <span>ce que confirme la chronologie</span>
+                <span>le détail figure au document…</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="bloc">
+            <h2 class="bloc__titre">Le réflexe commun aux deux cas</h2>
+            <div class="nds-test">
+              <div class="nds-test__q"><span>1</span><p><strong>Quelle phrase veux-tu faire admettre ?</strong> Une seule, formulée avant d’écrire. Si tu ne peux pas la dire, tu as un thème, pas une idée.</p></div>
+              <div class="nds-test__q"><span>2</span><p><strong>Quelles preuves as-tu ?</strong> Deux ou trois, choisies pour ce qu’elles ajoutent — pas huit, choisies parce qu’elles sont dans le document.</p></div>
+              <div class="nds-test__q"><span>3</span><p><strong>Quelle phrase fait avancer ?</strong> Un bilan qui ouvre sur la suite, pas un résumé qui referme le paragraphe.</p></div>
+            </div>
+            <p class="synthese__note">C’est exactement ce que le jury appelle « dégager les idées essentielles » : non pas tout dire, mais montrer que l’on a compris ce que le dossier démontre.</p>
+          </section>
+
+        </div>
 
         <p class="synthese__source">Repères : épreuve rénovée du concours externe d’inspecteur des finances publiques (arrêté du 1<sup>er</sup> juillet 2024), épreuves écrites des 7 et 8 décembre 2026. Sources : <a href="https://rejoindrelesfinancespubliques.economie.gouv.fr/files/files/concours/Guides/Guide_IFiP_NDS_renove.pdf" target="_blank" rel="noopener">guide de préparation ENFiP</a> de mars 2025 et <a href="https://www.economie.gouv.fr/files/files/directions_services/rejoignez-nous/DGFiP/recrutement-par-concours/categorie-A_licence/inspecteur-finances-publiques/2026_07_inspecteur_ext_rapp_jury.pdf" target="_blank" rel="noopener">rapport du jury 2026</a>. En 2026, la moyenne de l’épreuve était de 9,64/20 et 7,7 % des copies ont été éliminées.</p>
       </div>
