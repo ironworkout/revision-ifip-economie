@@ -1420,6 +1420,25 @@ body { overflow-x: hidden; }
 
 .nds-doc p { font-size: 13px; line-height: 1.6; color: var(--encre-2); }
 
+.nds-tirets {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--encre-2);
+}
+
+.nds-tirets li { position: relative; padding-left: 15px; }
+.nds-tirets li::before { content: "—"; position: absolute; left: 0; color: var(--encre-3); }
+.nds-tirets li + li { margin-top: 2px; }
+
+.nds-tableau.nds-tableau--texte table { table-layout: fixed; }
+.nds-tableau.nds-tableau--texte th,
+.nds-tableau.nds-tableau--texte td { white-space: normal; line-height: 1.5; vertical-align: top; }
+.nds-tableau.nds-tableau--texte th:first-child { width: 42%; }
+.nds-tableau.nds-tableau--texte td .nds-tri__t { margin-bottom: 2px; }
+
 .nds-tri {
   display: grid;
   grid-template-columns: 1fr 1fr;
