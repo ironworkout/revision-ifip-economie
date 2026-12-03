@@ -626,7 +626,7 @@
   function objectifJour() {
     var base = Math.min(12, Math.max(5, Math.round(questionsARevoir().length / 2)));
     if (!modeCouperet()) return base;
-    var n = recalcitrantes().length;
+    var n = poolCouperet().length;
     return n ? Math.min(12, Math.max(base, Math.ceil(n / 2))) : base;
   }
 
@@ -702,7 +702,7 @@
       compte: compte,
       pct: BANQUE.length ? Math.round((somme / BANQUE.length) * 100) : 0,
       aRevoir: questionsARevoir().length,
-      recalcitrantes: recalcitrantes().length
+      recalcitrantes: poolCouperet().length
     };
   }
 
@@ -808,13 +808,32 @@
       });
   }
 
+  /* Le pool du couperet. Si aucune question n'atteint le seuil — un candidat
+     qui n'a coché que des « Presque » —, le pool se réduit aux questions
+     travaillées qui ne sont pas tenues : le mode ne peut pas disparaître à
+     quelques jours de l'épreuve. */
+  function poolCouperet() {
+    var strictes = recalcitrantes();
+    if (strictes.length) return strictes;
+
+    return BANQUE.map(function (q) {
+      return { q: q, f: etat.questions[q.id] || {} };
+    }).filter(function (x) {
+      return x.f.niveau && x.f.niveau !== "parfait" && !estReportee(x.f);
+    }).map(function (x) { x.r = resistance(x.f); return x; })
+      .sort(function (a, b) {
+        if (b.r !== a.r) return b.r - a.r;
+        return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
+      });
+  }
+
   /* Séance couperet : les recalcitrantes d'abord, la plus résistante en tête,
      un tiers de « presque » quand il y en a, deux questions par partie au plus,
      une seule découverte, et toujours la longueur annoncée : le reste est
      complété par les questions vues une fois puis par d'autres découvertes. */
   function seanceCouperet(n) {
     n = n || longueur;
-    var pool = recalcitrantes();
+    var pool = poolCouperet();
     if (!pool.length) return [];
 
     var servables = BANQUE.map(function (q) {
@@ -834,27 +853,34 @@
       return true;
     }
 
-    /* 1. un tiers de la séance pour les « presque » : c'est là que le dernier
+    /* 1. la plus résistante est toujours de la séance : le plafond par partie
+          ne peut pas l'écarter */
+    retenir(pool[0], false);
+
+    /* 2. un tiers de la séance pour les « presque » : c'est là que le dernier
           point se gagne le plus vite, et ils ne doivent pas être noyés sous
           les « En cours » */
     if (n >= 3) {
       var quota = Math.max(1, Math.round(n / 3));
       var presque = pool.filter(function (x) { return x.f.niveau === "presque"; });
-      for (var p = 0; p < presque.length && p < quota; p++) retenir(presque[p], true);
+      var places = 0;
+      for (var p = 0; p < presque.length && places < quota; p++) {
+        if (retenir(presque[p], false)) places++;
+      }
     }
 
-    /* 2. les recalcitrantes, la plus résistante en tête */
+    /* 3. le reste du pool, la plus résistante en tête */
     for (var i = 0; i < pool.length && choix.length < n; i++) retenir(pool[i], false);
-    /* 3. si le plafond par partie bloque, on l'assouplit plutôt que de rendre
+    /* 4. si le plafond par partie bloque, on l'assouplit plutôt que de rendre
           une séance courte */
     for (var i2 = 0; i2 < pool.length && choix.length < n; i2++) retenir(pool[i2], true);
 
-    /* 4. une seule découverte par séance : la banque reste couverte, sans
+    /* 5. une seule découverte par séance : la banque reste couverte, sans
           diluer le travail des questions qui résistent */
     var neuves = melanger(servables.filter(function (x) { return !x.f.niveau; }));
     if (choix.length < n && neuves.length) retenir(neuves[0], true);
 
-    /* 5. un « En cours » vu une seule fois n'est pas encore recalcitrant, mais
+    /* 6. un « En cours » vu une seule fois n'est pas encore recalcitrant, mais
           il passe avant tout le reste ; puis les « presque » ; puis les
           questions tenues les plus anciennes */
     function rang(x) {
@@ -869,7 +895,7 @@
       });
     for (var k = 0; k < reste.length && choix.length < n; k++) retenir(reste[k], true);
 
-    /* 6. la longueur annoncée est tenue tant qu'il reste des questions à voir */
+    /* 7. la longueur annoncée est tenue tant qu'il reste des questions à voir */
     for (var m = 1; m < neuves.length && choix.length < n; m++) retenir(neuves[m], true);
 
     /* la plus résistante ouvre la séance */
@@ -1091,7 +1117,7 @@
      les derniers jours et seulement si le pool n'est pas vide. */
   function blocCouperet() {
     if (!modeCouperet()) return "";
-    var pool = recalcitrantes();
+    var pool = poolCouperet();
     if (!pool.length) return "";
 
     var liste = pool.slice(0, 4).map(function (x) {
@@ -1111,20 +1137,25 @@
 
     var disponibles = BANQUE.filter(function (q) { return !estReportee(etat.questions[q.id]); }).length;
     var prises = Math.min(longueur, disponibles);
-    var reste = pool.length - prises;
+    var duPool = Math.min(pool.length, prises);
+    var reste = pool.length - duPool;
+    /* le mode existe même quand aucune question n'atteint le seuil */
+    var verbe = recalcitrantes().length
+      ? (pool.length > 1 ? " résistent" : " résiste")
+      : (pool.length > 1 ? " restent à consolider" : " reste à consolider");
 
     return '<section class="couperet">' +
       '<div class="couperet__tete">' +
         "<div>" +
           '<h2 class="bloc__titre">Couperet · J-' + joursAvantConcours() + "</h2>" +
-          '<p class="bloc__aide">' + pool.length + " question" + (pool.length > 1 ? "s résistent" : " résiste") +
+          '<p class="bloc__aide">' + pool.length + " question" + (pool.length > 1 ? "s" : "") + verbe +
             (pool.length > 1 ? " : elles passent" : " : elle passe") +
             " avant tout le reste. Les questions neuves ne servent qu'à compléter la séance.</p>" +
         "</div>" +
         '<span class="couperet__compte">' + pool.length + "</span>" +
       "</div>" +
       '<div class="liste-actions">' + liste + "</div>" +
-      (reste > 0 ? '<p class="couperet__reste">' + prises + " dans cette séance, " + reste + " autre" +
+      (reste > 0 ? '<p class="couperet__reste">' + duPool + " dans cette séance, " + reste + " autre" +
         (reste > 1 ? "s" : "") + " ensuite, des plus résistantes aux moins résistantes.</p>" : "") +
       '<button class="btn btn--primaire" data-action="couperet">Séance couperet · ' + prises + "</button>" +
     "</section>";
