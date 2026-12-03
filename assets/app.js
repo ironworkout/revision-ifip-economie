@@ -31,8 +31,14 @@
   };
 
   var INTERVALLES_PARFAIT = [7, 14, 30, 60, 120];
-  var MODES = { aleatoire: "Aléatoire", intelligente: "Intelligente", ciblee: "Révision ciblée" };
+  var MODES = { aleatoire: "Aléatoire", intelligente: "Intelligente", ciblee: "Révision ciblée", couperet: "Couperet" };
   var OBJECTIF_JOUR = 5;
+
+  /* Dernière ligne droite : à sept jours de l'épreuve, le moteur quitte la
+     répétition espacée pour le mode couperet. Au-delà, rien ne change. */
+  var SEUIL_COUPERET = 7;
+  /* Score de résistance à partir duquel une question est dite recalcitrante. */
+  var SEUIL_RECALCITRANTE = 55;
 
   var longueur = 5;
   var revele = false;
@@ -611,9 +617,14 @@
   }
 
   /* Objectif du jour : la charge à revoir, jamais moins de 5 ni plus de 12.
+     En mode couperet, l'objectif suit les questions qui résistent : la moitié
+     du pool, pour que chaque jour entame la liste au lieu de tourner dessus.
      Le nombre déjà travaillé aujourd'hui est déduit au moment de composer. */
   function objectifJour() {
-    return Math.min(12, Math.max(5, Math.round(questionsARevoir().length / 2)));
+    var base = Math.min(12, Math.max(5, Math.round(questionsARevoir().length / 2)));
+    if (!modeCouperet()) return base;
+    var n = recalcitrantes().length;
+    return n ? Math.min(12, Math.max(base, Math.ceil(n / 2))) : base;
   }
 
   /* Combien de questions nouvelles par jour récemment, et quand la banque
@@ -687,7 +698,8 @@
       travailles: travailles,
       compte: compte,
       pct: BANQUE.length ? Math.round((somme / BANQUE.length) * 100) : 0,
-      aRevoir: questionsARevoir().length
+      aRevoir: questionsARevoir().length,
+      recalcitrantes: recalcitrantes().length
     };
   }
 
@@ -718,6 +730,151 @@
         var fa = etat.questions[a.id], fb = etat.questions[b.id];
         return (fa.prochaineRevision || "").localeCompare(fb.prochaineRevision || "");
       });
+  }
+
+  /* ---------------- mode couperet ----------------
+     À l'approche de l'épreuve, la répétition espacée perd son sens : il ne
+     reste plus assez de jours pour respecter un intervalle de sept ou quatorze
+     jours. Le moteur change alors de question. Il ne demande plus « qu'est-ce
+     qui est dû ? » mais « qu'est-ce qui résiste ? », et sert d'abord les
+     questions déjà travaillées sans être tenues — les recalcitrantes. */
+
+  function modeCouperet() {
+    var j = joursAvantConcours();
+    return j > 0 && j <= SEUIL_COUPERET;
+  }
+
+  /* Combien de fois la question est retombée en « En cours » sur ses trois
+     derniers passages : le signal le plus net d'une notion non tenue. */
+  function echecsRecents(f) {
+    var h = (f && f.historique) || [];
+    return h.slice(-3).filter(function (e) { return e.apres === "encours"; }).length;
+  }
+
+  /* Résistance d'une question, de 0 à 100. Elle additionne les signaux que
+     l'application enregistre déjà — niveau courant, rechutes, fragilité,
+     échecs récents, nombre de passages — puis applique deux corrections : la
+     fraîcheur de l'échec, qui pèse plus qu'un échec ancien, et le
+     refroidissement, qui écarte du jour une question déjà travaillée pour
+     laisser passer les autres. Une question tenue retombe sous le seuil. */
+  function resistance(f) {
+    if (!f || !f.niveau) return 0;
+    var j = aujourdhui();
+    var r = 0;
+
+    if (f.niveau === "encours") r += 46;
+    else if (f.niveau === "presque") r += 30;
+    else r -= 40;
+
+    r += 10 * Math.min(f.rechutes || 0, 3);
+    r += 9 * echecsRecents(f);
+    if (f.fragile) r += 12;
+    if ((f.nbTravaux || 0) >= 4 && f.niveau !== "parfait") r += 6;
+
+    /* L'échec d'hier compte plus que celui d'il y a trois semaines. */
+    if (f.niveau !== "parfait" && f.historique && f.historique.length) {
+      var dernier = f.historique[f.historique.length - 1];
+      if (dernier.apres === "encours" && ecartJours(dernier.jour || j, j) <= 2) r += 8;
+    }
+
+    /* Tenue deux fois de suite : la question sort du couperet. */
+    if (f.niveau === "parfait" && (f.parfaitsSuite || 0) >= 2) r -= 20;
+
+    /* Déjà travaillée aujourd'hui : elle laisse la place, sans disparaître. */
+    if (f.derniereRevision === j) r -= 22;
+
+    return Math.max(0, Math.min(100, r));
+  }
+
+  function estRecalcitrante(f) {
+    return !!(f && f.niveau && (f.nbTravaux || 0) >= 2 && resistance(f) >= SEUIL_RECALCITRANTE);
+  }
+
+  /* Le pool des recalcitrantes, la plus résistante d'abord ; à résistance
+     égale, celle qui n'a pas été vue depuis le plus longtemps. */
+  function recalcitrantes() {
+    return BANQUE.map(function (q) {
+      return { q: q, f: etat.questions[q.id] || {} };
+    }).filter(function (x) { return estRecalcitrante(x.f); })
+      .map(function (x) { x.r = resistance(x.f); return x; })
+      .sort(function (a, b) {
+        if (b.r !== a.r) return b.r - a.r;
+        return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
+      });
+  }
+
+  /* Séance couperet : les recalcitrantes d'abord, la plus résistante en tête,
+     deux questions par partie au plus, une seule découverte, et jamais une
+     séance courte : le reste est complété par les « presque » puis par les
+     questions tenues les plus anciennes. */
+  function seanceCouperet(n) {
+    n = n || longueur;
+    var infos = BANQUE.map(function (q) {
+      return { q: q, f: etat.questions[q.id] || {} };
+    }).filter(function (x) { return !estReportee(x.f); });
+
+    var pool = infos.filter(function (x) { return estRecalcitrante(x.f); });
+    if (!pool.length) return [];
+
+    pool.sort(function (a, b) {
+      var ra = resistance(a.f), rb = resistance(b.f);
+      if (rb !== ra) return rb - ra;
+      return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
+    });
+
+    var choix = [];
+    var deja = {};
+    var parPartie = {};
+
+    function retenir(x, souple) {
+      if (!x || deja[x.q.id]) return false;
+      if (!souple && (parPartie[x.q.partie] || 0) >= 2) return false;
+      choix.push(x.q);
+      deja[x.q.id] = true;
+      parPartie[x.q.partie] = (parPartie[x.q.partie] || 0) + 1;
+      return true;
+    }
+
+    /* 1. les recalcitrantes, la plus résistante en tête */
+    for (var i = 0; i < pool.length && choix.length < n; i++) retenir(pool[i], false);
+    /* 2. si le plafond par partie bloque, on l'assouplit plutôt que de rendre
+          une séance courte */
+    for (var i2 = 0; i2 < pool.length && choix.length < n; i2++) retenir(pool[i2], true);
+
+    /* 3. une seule découverte par séance : la banque reste couverte, sans
+          diluer le travail des questions qui résistent */
+    if (choix.length < n) {
+      var neuves = melanger(infos.filter(function (x) { return !x.f.niveau; }));
+      if (neuves.length) retenir(neuves[0], true);
+    }
+
+    /* 4. un « En cours » vu une seule fois n'est pas encore recalcitrant, mais
+          il passe avant tout le reste ; puis les « presque » ; puis les
+          questions tenues les plus anciennes, pour ne jamais rendre une
+          séance courte */
+    function rang(x) {
+      if (x.f.niveau === "encours") return 0;
+      if (x.f.niveau === "presque") return 1;
+      return 2;
+    }
+    var reste = infos.filter(function (x) { return x.f.niveau && !deja[x.q.id]; })
+      .sort(function (a, b) {
+        if (rang(a) !== rang(b)) return rang(a) - rang(b);
+        return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
+      });
+    for (var k = 0; k < reste.length && choix.length < n; k++) retenir(reste[k], true);
+
+    return choix.slice(0, n);
+  }
+
+  /* Le bouton principal suit le calendrier : avant l'épreuve, « intelligente »
+     veut dire couperet ; le reste du temps, la sélection habituelle reprend. */
+  function lancerIntelligente() {
+    if (modeCouperet()) {
+      var liste = seanceCouperet(longueur);
+      if (liste.length) { lancerSeance("couperet", liste); return; }
+    }
+    lancerSeance("intelligente", seanceIntelligente(longueur));
   }
 
   /* Séance intelligente : priorité aux questions dues, découverte progressive. */
@@ -926,6 +1083,47 @@
     return html;
   }
 
+  /* Bandeau du couperet : les questions qui résistent, cliquables, et l'accès
+     direct à la séance qui les travaille en premier. Il n'apparaît que dans
+     les derniers jours et seulement si le pool n'est pas vide. */
+  function blocCouperet(b) {
+    if (!modeCouperet() || !b.recalcitrantes) return "";
+
+    var liste = recalcitrantes().slice(0, 4).map(function (x) {
+      var f = x.f;
+      return '<button class="ligne-action" data-question="' + x.q.id + '">' +
+        '<span class="point point--' + NIVEAU[f.niveau].classe + '"></span>' +
+        '<span class="ligne-action__txt">' +
+          '<span class="ligne-action__t">' + x.q.question + "</span>" +
+          '<span class="ligne-action__s">' + NIVEAU[f.niveau].label + " · " + (f.nbTravaux || 0) +
+            " passage" + ((f.nbTravaux || 0) > 1 ? "s" : "") +
+            (f.rechutes ? " · " + f.rechutes + " rechute" + (f.rechutes > 1 ? "s" : "") : "") +
+          "</span>" +
+        "</span>" +
+        '<span class="ligne-action__fleche">→</span>' +
+      "</button>";
+    }).join("");
+
+    var prises = Math.min(longueur, b.recalcitrantes);
+    var reste = b.recalcitrantes - prises;
+
+    return '<section class="couperet">' +
+      '<div class="couperet__tete">' +
+        "<div>" +
+          '<h2 class="bloc__titre">Couperet · J-' + joursAvantConcours() + "</h2>" +
+          '<p class="bloc__aide">' + b.recalcitrantes + " question" + (b.recalcitrantes > 1 ? "s" : "") +
+            (b.recalcitrantes > 1 ? " résistent" : " résiste") +
+            " : elles passent avant tout le reste, et une seule question neuve entre dans chaque séance.</p>" +
+        "</div>" +
+        '<span class="couperet__compte">' + b.recalcitrantes + "</span>" +
+      "</div>" +
+      '<div class="liste-actions">' + liste + "</div>" +
+      (reste > 0 ? '<p class="couperet__reste">' + prises + " dans cette séance, " + reste + " autre" +
+        (reste > 1 ? "s" : "") + " ensuite, des plus résistantes aux moins résistantes.</p>" : "") +
+      '<button class="btn btn--primaire" data-action="couperet">Séance couperet · ' + longueur + "</button>" +
+    "</section>";
+  }
+
   function rendreAccueil() {
     var zone = document.getElementById("ecran-accueil");
     var b = bilanGlobal();
@@ -997,6 +1195,7 @@
     var objectif = objectifJour();
     var projection = projectionCouverture();
     var tauxReussite = reussiteRecente();
+    var couperet = modeCouperet() && b.recalcitrantes > 0;
 
     zone.innerHTML =
       '<div class="page">' +
@@ -1050,10 +1249,12 @@
             "</p>" +
           "</div>" +
           '<div class="hero__actions">' +
-            '<button class="btn btn--primaire" data-action="intelligente">Séance intelligente</button>' +
+            '<button class="btn btn--primaire" data-action="intelligente">' + (couperet ? "Séance couperet" : "Séance intelligente") + "</button>" +
             '<button class="btn btn--fantome" data-action="aleatoire" data-n="5">Aléatoire · 5</button>' +
           "</div>" +
         "</div>" +
+
+        blocCouperet(b) +
 
         '<div class="grille-stats">' +
           '<div class="tuile tuile--vert"><p class="tuile__val">' + b.compte.encours + '</p><p class="tuile__lab"><span class="point point--vert"></span>En cours</p></div>' +
@@ -1148,6 +1349,9 @@
             '<span class="badge badge--' + (q.statut === "officiel" ? "officiel" : "entrainement") + '">' +
               (q.statut === "officiel" ? "Sujet officiel" : "Entraînement") + "</span>" +
             (f && f.fragile ? '<span class="badge-fragile">fragile</span>' : "") +
+            (f && estRecalcitrante(f)
+              ? '<span class="badge-recalcitrante" title="Résiste après ' + (f.nbTravaux || 0) + ' passages">recalcitrante</span>'
+              : "") +
             (!deja
               ? '<button class="btn-avion" data-action="reporter" data-id="' + q.id + '" title="Ne plus me demander cette question aujourd&#39;hui" aria-label="Ne plus me demander cette question aujourd&#39;hui">' +
                 '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg>' +
@@ -1284,7 +1488,7 @@
         "</section>" +
 
         '<div class="bilan__actions">' +
-          '<button class="btn btn--primaire" data-action="intelligente">Nouvelle séance intelligente</button>' +
+          '<button class="btn btn--primaire" data-action="intelligente">' + (modeCouperet() ? "Nouvelle séance couperet" : "Nouvelle séance intelligente") + "</button>" +
           '<button class="btn btn--fantome" data-action="accueil">Retour à l\'accueil</button>' +
         "</div>" +
       "</div>";
@@ -1353,7 +1557,8 @@
           '<span class="ligne-q__q">' + q.question + "</span>" +
           '<span class="ligne-q__m">' + PARTIES[q.partie] + " · " + niveau +
             (q.statut === "officiel" ? " · sujet officiel" : "") +
-            (f && f.fragile ? ' <span class="badge-fragile">fragile</span>' : "") + "</span>" +
+            (f && f.fragile ? ' <span class="badge-fragile">fragile</span>' : "") +
+            (f && estRecalcitrante(f) ? ' <span class="badge-recalcitrante">recalcitrante</span>' : "") + "</span>" +
         "</span>" +
         '<span class="ligne-action__fleche">→</span>' +
       "</button>";
@@ -1742,7 +1947,11 @@
     } else if (action === "aleatoire") {
       lancerSeance("aleatoire", seanceAleatoire(Number(cible.getAttribute("data-n")) || longueur));
     } else if (action === "intelligente") {
-      lancerSeance("intelligente", seanceIntelligente(longueur));
+      lancerIntelligente();
+    } else if (action === "couperet") {
+      var listeCouperet = seanceCouperet(longueur);
+      if (!listeCouperet.length) { toast("Aucune question recalcitrante pour l'instant."); return; }
+      lancerSeance("couperet", listeCouperet);
     } else if (action === "ciblee") {
       var niveau = cible.getAttribute("data-niveau");
       var questions = seanceCiblee(niveau);
