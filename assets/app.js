@@ -702,7 +702,7 @@
       compte: compte,
       pct: BANQUE.length ? Math.round((somme / BANQUE.length) * 100) : 0,
       aRevoir: questionsARevoir().length,
-      recalcitrantes: poolCouperet().length
+      couperet: poolCouperet().length
     };
   }
 
@@ -793,19 +793,29 @@
     return !!(f && f.niveau && (f.nbTravaux || 0) >= 2 && resistance(f) >= SEUIL_RECALCITRANTE);
   }
 
-  /* Le pool des recalcitrantes, la plus résistante d'abord ; à résistance
-     égale, celle qui n'a pas été vue depuis le plus longtemps. Les questions
-     écartées du jour par le bouton avion n'y figurent pas : le compteur du
-     bandeau, la liste et la séance doivent dire la même chose. */
-  function recalcitrantes() {
+  function fiches() {
     return BANQUE.map(function (q) {
       return { q: q, f: etat.questions[q.id] || {} };
-    }).filter(function (x) { return estRecalcitrante(x.f) && !estReportee(x.f); })
-      .map(function (x) { x.r = resistance(x.f); return x; })
+    });
+  }
+
+  /* Toutes les listes de priorités suivent le même ordre : la résistance
+     décroissante, puis la question revue il y a le plus longtemps. */
+  function trierParResistance(liste) {
+    return liste.map(function (x) { x.r = resistance(x.f); return x; })
       .sort(function (a, b) {
         if (b.r !== a.r) return b.r - a.r;
         return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
       });
+  }
+
+  /* Le pool des recalcitrantes. Les questions écartées du jour par le bouton
+     avion n'y figurent pas : le compteur du bandeau, la liste et la séance
+     doivent dire la même chose. */
+  function recalcitrantes() {
+    return trierParResistance(fiches().filter(function (x) {
+      return estRecalcitrante(x.f) && !estReportee(x.f);
+    }));
   }
 
   /* Le pool du couperet. Si aucune question n'atteint le seuil — un candidat
@@ -816,15 +826,9 @@
     var strictes = recalcitrantes();
     if (strictes.length) return strictes;
 
-    return BANQUE.map(function (q) {
-      return { q: q, f: etat.questions[q.id] || {} };
-    }).filter(function (x) {
+    return trierParResistance(fiches().filter(function (x) {
       return x.f.niveau && x.f.niveau !== "parfait" && !estReportee(x.f);
-    }).map(function (x) { x.r = resistance(x.f); return x; })
-      .sort(function (a, b) {
-        if (b.r !== a.r) return b.r - a.r;
-        return (a.f.derniereRevision || "").localeCompare(b.f.derniereRevision || "");
-      });
+    }));
   }
 
   /* Séance couperet : les recalcitrantes d'abord, la plus résistante en tête,
@@ -836,9 +840,7 @@
     var pool = poolCouperet();
     if (!pool.length) return [];
 
-    var servables = BANQUE.map(function (q) {
-      return { q: q, f: etat.questions[q.id] || {} };
-    }).filter(function (x) { return !estReportee(x.f); });
+    var servables = fiches().filter(function (x) { return !estReportee(x.f); });
 
     var choix = [];
     var deja = {};
@@ -1140,7 +1142,8 @@
     var duPool = Math.min(pool.length, prises);
     var reste = pool.length - duPool;
     /* le mode existe même quand aucune question n'atteint le seuil */
-    var verbe = recalcitrantes().length
+    var strictes = pool.some(function (x) { return estRecalcitrante(x.f); });
+    var verbe = strictes
       ? (pool.length > 1 ? " résistent" : " résiste")
       : (pool.length > 1 ? " restent à consolider" : " reste à consolider");
 
@@ -1232,7 +1235,7 @@
     var objectif = objectifJour();
     var projection = projectionCouverture();
     var tauxReussite = reussiteRecente();
-    var couperet = modeCouperet() && b.recalcitrantes > 0;
+    var couperet = modeCouperet() && b.couperet > 0;
 
     zone.innerHTML =
       '<div class="page">' +
